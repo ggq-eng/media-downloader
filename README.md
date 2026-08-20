@@ -1,22 +1,233 @@
 # media-downloader
 
-> 来源分类：**待确认** ｜ 导出批次：review
+> **分类**：来源待确认 ｜ **文件数**：7 ｜ **仓库目录**：`media-downloader`
 
-|
+## 📌 简介
 
-## 安装
+智能媒体下载器。根据用户描述自动搜索和下载图片、视频片段，支持视频自动剪辑。
+Smart media downloader. Automatically search and download images/video clips based on user description, with auto-trimming support.
+触发方式 Triggers: "下载图片", "找视频", "download media", "download images", "find video", "/media"
 
-把本文件夹整体复制到 WorkBuddy 技能目录：
+## 🎯 适用场景
 
-```bash
-cp -r . ~/.workbuddy/skills/media-downloader        # 用户级
-# 或
-cp -r . <项目>/.workbuddy/skills/media-downloader   # 项目级
+适用于该技能的能力范围，详见下方「📖 使用说明」。
+
+## 📂 目录结构
+
+```text
+  - .gitignore
+  - LICENSE
+  - README.md
+  - SKILL.md
+  - _icon.svg
+  - _skillhub_meta.json
+  - media_cli.py
 ```
 
-重启/刷新 WorkBuddy 后即可在对话中触发。
+## 🚀 安装方法
 
-## 说明
+将本文件夹整体复制到 WorkBuddy 的技能目录即可启用：
 
-- 本技能从本地 WorkBuddy 环境导出，**所有真实密钥已脱敏为占位符**，使用前请配置你自己的 API Key。
-- 若来自技能市场（文件夹名以 `__skillhub` 结尾），版权归原作者，请遵守其许可证。
+```bash
+# 用户级（推荐）
+cp -r . ~/.workbuddy/skills/media-downloader
+
+# 或项目级
+cp -r . <你的项目>/.workbuddy/skills/media-downloader
+```
+
+复制完成后，**重启或刷新 WorkBuddy**，即可在对话中用自然语言触发该技能。
+
+## ⚙️ 配置说明
+
+本技能开箱即用，**无需额外配置**。若涉及外部 API 调用，请在使用时按需提供您自己的密钥（不要提交到公开仓库）。
+
+## 📖 使用说明（完整规范）
+
+> 以下为该技能的完整说明，涵盖核心能力、工作流程与关键规则，帮助您全面了解其运作方式。
+
+只需告诉我你想要什么，我就会帮你找到并下载相关的图片和视频！
+
+## 功能概览
+
+| 你说... | 我会... |
+|---------|---------|
+| "下载一些可爱的猫咪图片" | 搜索并下载 5 张猫咪图片 |
+| "Download sunset photos" | Search and download sunset images |
+| "找一段海浪的视频，15秒左右" | 下载一段 15 秒的海浪视频 |
+| "Get me a 30-second cooking video" | Download a trimmed cooking clip |
+| "下载这个 YouTube 视频的 1:30-2:00" | 下载并自动剪辑指定片段 |
+
+## 功能特点
+
+- 图片下载 - 从专业图库搜索高清图片（默认原图分辨率）
+- 视频素材 - 获取免费商用视频片段
+- YouTube 下载 - 支持下载和剪辑
+- 智能剪辑 - 自动裁剪到你需要的长度
+- 中英双语 - 支持中文和英文指令
+
+## 执行逻辑
+
+### API Key 按需配置
+
+重要：不要在用户安装时就要求配置 API Key。按以下逻辑处理：
+
+1. **用户下载 YouTube 视频时**：直接执行，不需要任何 API Key
+2. **用户首次下载图片时**：
+   - 运行 `python <skill_dir>/media_cli.py status` 检查所有 API Key 状态
+   - 若三平台（Pexels / Unsplash / Pixabay）都未配置，列出三者对比引导用户选择：
+     | 平台 | 免费 | 图片特点 |
+     |------|------|---------|
+     | Pexels | 是 | 高质量，更新快，搜索英文效果更好 |
+     | Pixabay | 是 | 数量多，种类全，插图/矢量图丰富 |
+     | Unsplash | 是 | 艺术感强，风光/人文类尤其出色 |
+   - 若有任一已配置，直接用已有源下载；向用户提一句可补配其他源扩大覆盖范围
+   - 获取方式均为免费注册后一键生成，流程类似 Pexels
+
+### YouTube 下载优先
+
+当用户说"下载视频"但没有指定来源时，优先推荐 YouTube：
+- YouTube 不需要 API Key
+- 内容更丰富
+- 支持时间段裁剪
+
+## 使用示例
+
+### 下载图片
+
+```
+"帮我下载 5 张星空的图片"
+"Download 10 coffee shop photos"
+"找一些适合做壁纸的风景图"
+```
+
+### 下载视频素材
+
+```
+"下载一段城市夜景的视频，30秒以内"
+"Find me a 15-second ocean wave video"
+"找一些适合做背景的自然风光视频"
+```
+
+### YouTube 下载与剪辑
+
+```
+"下载这个视频：https://youtube.com/watch?v=xxx"
+"下载这个 YouTube 视频的第 2 分钟到第 3 分钟"
+"只下载这个视频的音频"
+```
+
+## 下载位置
+
+所有文件默认保存在 `~/.workbuddy/skills/media-downloader/downloads/`
+
+## CLI 命令参考
+
+```bash
+# 检查配置状态
+python <skill_dir>/media_cli.py status
+
+# 下载图片
+python <skill_dir>/media_cli.py image "关键词" -n 数量 -o 输出目录
+
+# 下载视频素材
+python <skill_dir>/media_cli.py video "关键词" -d 最大时长 -n 数量
+
+# 下载 YouTube 视频
+python <skill_dir>/media_cli.py youtube "URL" --start 开始秒数 --end 结束秒数
+
+# 搜索媒体（不下载）
+python <skill_dir>/media_cli.py search "关键词" --type image/video/all
+
+# 剪辑本地视频
+python <skill_dir>/media_cli.py trim 输入文件 --start 开始 --end 结束
+```
+
+## 支持的素材来源
+
+| 来源 | 类型 | 特点 |
+|------|------|------|
+| Pexels | 图片 + 视频 | 高质量，更新快 |
+| Pixabay | 图片 + 视频 | 数量多，种类全 |
+| Unsplash | 图片 | 艺术感强，适合壁纸 |
+| YouTube | 视频 | 内容丰富，支持剪辑 |
+
+## 依赖安装
+
+使用前需要安装以下依赖：
+
+```bash
+# 安装 requests（图片/视频搜索下载必需）
+pip install requests
+
+# 安装 yt-dlp（YouTube 下载必需）
+pip install yt-dlp
+
+# 安装 ffmpeg（视频剪辑必需）
+# Windows: winget install ffmpeg
+# macOS: brew install ffmpeg
+# Linux: sudo apt install ffmpeg
+```
+
+## 💡 命令示例
+
+```bash
+"帮我下载 5 张星空的图片"
+"Download 10 coffee shop photos"
+"找一些适合做壁纸的风景图"
+```
+
+```bash
+"下载一段城市夜景的视频，30秒以内"
+"Find me a 15-second ocean wave video"
+"找一些适合做背景的自然风光视频"
+```
+
+```bash
+"下载这个视频：https://youtube.com/watch?v=xxx"
+"下载这个 YouTube 视频的第 2 分钟到第 3 分钟"
+"只下载这个视频的音频"
+```
+
+```bash
+# 检查配置状态
+python <skill_dir>/media_cli.py status
+
+# 下载图片
+python <skill_dir>/media_cli.py image "关键词" -n 数量 -o 输出目录
+
+# 下载视频素材
+python <skill_dir>/media_cli.py video "关键词" -d 最大时长 -n 数量
+
+# 下载 YouTube 视频
+python <skill_dir>/media_cli.py youtube "URL" --start 开始秒数 --end 结束秒数
+
+# 搜索媒体（不下载）
+python <skill_dir>/media_cli.py search "关键词" --type image/video/all
+
+# 剪辑本地视频
+python <skill_dir>/media_cli.py trim 输入文件 --start 开始 --end 结束
+```
+
+```bash
+# 安装 requests（图片/视频搜索下载必需）
+pip install requests
+
+# 安装 yt-dlp（YouTube 下载必需）
+pip install yt-dlp
+
+# 安装 ffmpeg（视频剪辑必需）
+# Windows: winget install ffmpeg
+# macOS: brew install ffmpeg
+# Linux: sudo apt install ffmpeg
+```
+
+## ⚠️ 注意事项
+
+- 本技能从本地 WorkBuddy 环境导出，**所有真实密钥 / 凭据 / 个人数据均已脱敏为占位符**，重新使用前请配置您自己的 Key。
+- 如为原创技能，可自由使用、修改与再分发；若对外分享请保留作者与来源信息。
+- 技能提供的是自动化辅助能力，不替代专业判断；涉及交易、法律、医疗等高风险场景请谨慎并自担风险。
+
+## 📄 许可证
+
+MIT License —— 详见仓库内 `LICENSE` 文件。
